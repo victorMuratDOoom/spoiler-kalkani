@@ -1,11 +1,12 @@
 const $ = id => document.getElementById(id);
-chrome.storage.sync.get({ vision: true, acik: true, secici: true, siki: false, ekstra: "" }).then(a => {
+chrome.storage.sync.get({ vision: true, acik: true, secici: true, siki: false, ultra: false, ekstra: "" }).then(a => {
   $("vision").checked = a.vision;
+  $("ultra").checked = a.ultra;
   $("secici").checked = a.secici;
   $("acik").checked = a.acik; $("siki").checked = a.siki; $("ekstra").value = a.ekstra;
 });
 document.addEventListener("change", () =>
-  chrome.storage.sync.set({ vision: $("vision").checked, secici: $("secici").checked, acik: $("acik").checked, siki: $("siki").checked, ekstra: $("ekstra").value }));
+  chrome.storage.sync.set({ ultra: $("ultra").checked, vision: $("vision").checked, secici: $("secici").checked, acik: $("acik").checked, siki: $("siki").checked, ekstra: $("ekstra").value }));
 
 const kurulu = chrome.runtime.getManifest().version;
 $("surum").textContent = "Kurulu sürüm " + kurulu;
