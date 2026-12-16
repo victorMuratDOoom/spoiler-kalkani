@@ -1,0 +1,46 @@
+{
+  "manifest_version": 3,
+  "name": "Doomsday Spoiler Kalkanı",
+  "version": "1.5",
+  "description": "Avengers: Doomsday ile ilgili olası spoiler’ları gizler.",
+  "permissions": [
+    "storage"
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "ikon16.png",
+      "48": "ikon48.png",
+      "128": "ikon128.png"
+    }
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "<all_urls>"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "icons": {
+    "16": "ikon16.png",
+    "48": "ikon48.png",
+    "128": "ikon128.png"
+  },
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "ikon128.png"
+      ],
+      "matches": [
+        "<all_urls>"
+      ]
+    }
+  ],
+  "host_permissions": [
+    "https://raw.githubusercontent.com/*"
+  ]
+}

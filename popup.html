@@ -1,0 +1,21 @@
+<!doctype html>
+<meta charset="utf-8">
+<style>
+  :root { color-scheme: light dark; }
+  body { width: 260px; margin: 0; padding: 14px; font: 14px system-ui; }
+  h1 { font-size: 16px; margin: 0 0 12px; }
+  label { display: block; margin-bottom: 10px; }
+  textarea { box-sizing: border-box; width: 100%; height: 60px; margin-top: 4px; }
+</style>
+<h1>Spoiler Kalkanı</h1>
+<label><input type="checkbox" id="acik"> Kalkan açık</label>
+<label><input type="checkbox" id="secici"> Yalnızca olası spoiler’ları gizle</label>
+<p style="font-size:12px;margin:-4px 0 14px">Film adı tek başına yeterli olmaz. Sızıntı, final veya olay örgüsü ipuçları aranır. Kapatırsan tüm eşleşmeler gizlenir.</p>
+<label><input type="checkbox" id="siki"> Sıkı mod (oyuncu ve karakter adları, Marvel terimleri)</label>
+<label>Her zaman gizlenecek ek kelimeler (virgülle ayır)<textarea id="ekstra"></textarea></label>
+<hr><div id="surum"></div>
+<button id="kontrol" style="margin:10px 0;padding:7px">Güncellemeleri kontrol et</button>
+<div role="status" id="durum"></div>
+<a id="indir" hidden target="_blank" rel="noopener noreferrer" href="https://github.com/muratberkaykazanci-creator/spoiler-kalkani/archive/refs/heads/main.zip">Yeni sürümü indir (ZIP)</a>
+<p style="font-size:12px">Menü açıldığında GitHub’dan sürüm bilgisi alınır. Yeni dosyaları mevcut klasöre çıkarıp uzantıyı yeniden yükle.</p>
+<script src="popup.js"></script>
