@@ -67,6 +67,52 @@ const metni = el => [el.textContent, ...[el, ...el.querySelectorAll("[alt],[titl
 
 const videoAlan = 'video,iframe,[data-testid="videoPlayer"],[data-testid="videoComponent"],#movie_player,ytd-thumbnail,yt-thumbnail-view-model';
 const yaziAlan = '[data-testid="tweetText"],#video-title,.yt-lockup-metadata-view-model__title,h1,h2,h3,p,figcaption,[slot="title"],[slot="text-body"]';
+let vision = true, scanning = false, retryAfter = 0;
+const hits = new Set(), seen = new Map();
+function mediaKey(video) {
+  const post = video.closest("article");
+  const id = post?.querySelector("time")?.closest("a[href]")?.pathname?.match(/\/status\/(\d+)/)?.[1];
+  const src = video.currentSrc || video.src || video.poster;
+  return id ? "video:"+id+":"+[...post.querySelectorAll("video")].indexOf(video) : src ? "video:"+src : null;
+}
+function snapshot(video) {
+  const canvas = document.createElement("canvas");
+  const scale = Math.min(1,512/Math.max(video.videoWidth,video.videoHeight));
+  canvas.width = Math.max(1,Math.round(video.videoWidth*scale));
+  canvas.height = Math.max(1,Math.round(video.videoHeight*scale));
+  canvas.getContext("2d").drawImage(video,0,0,canvas.width,canvas.height);
+  return canvas.toDataURL("image/jpeg",0.8);
+}
+async function scanVideos() {
+  if (!vision || !desen || document.hidden || scanning || Date.now()<retryAfter || !chrome.runtime.id) return;
+  scanning=true;
+  try {
+    for (const v of document.querySelectorAll("article video")) {
+      const id=mediaKey(v);
+      if (!id || hits.has(id) || acilanlar.has(id) || v.readyState<2 || !v.videoWidth) continue;
+      const box=v.getBoundingClientRect();
+      if (box.width<110 || box.height<70 || box.bottom<0 || box.top>innerHeight || box.right<0 || box.left>innerWidth) continue;
+      const bucket=Math.floor(v.currentTime/4);
+      if (seen.get(id)===bucket) continue;
+      let frame;
+      try { frame=snapshot(v); } catch { seen.set(id,bucket); continue; }
+      const result=await chrome.runtime.sendMessage({type:"checkFrame",frame});
+      if (result==="busy") return;
+      if (result!=="hit" && result!=="clear") {retryAfter=Date.now()+30000; return;}
+      seen.set(id,bucket);
+      if (seen.size>500) seen.delete(seen.keys().next().value);
+      if (result==="hit" && vision && desen && v.isConnected && mediaKey(v)===id) {
+        hits.add(id);
+        if (hits.size>500) hits.delete(hits.values().next().value);
+        tara();
+      }
+      return;
+    }
+  } catch { retryAfter=Date.now()+10000; }
+  finally { scanning=false; }
+}
+if (xSitesi) setInterval(scanVideos,1400);
+
 function tara() {
   // Belge sırasıyla tara. Açılmış bir kartın içini ikinci kez kapatma.
   const hedef = new Map(), islenen = new Set();
@@ -75,6 +121,13 @@ function tara() {
     if (!acilanlar.has(id)) hedef.set(el, id);
   }
   if (desen) {
+    if (xSitesi && vision && hits.size) {
+      for (const video of document.querySelectorAll("article video")) {
+        const id=mediaKey(video);
+        const player=video.closest('[data-testid="videoPlayer"],[data-testid="videoComponent"]') || video.parentElement;
+        if (player && !player.matches("article") && hits.has(id)) ekle(player,id);
+      }
+    }
     document.querySelectorAll(KUTULAR + ",h1,h2,h3,p,img").forEach(el => {
       for (let p = el.parentElement; p; p = p.parentElement)
         if (islenen.has(p)) return;
@@ -108,12 +161,14 @@ function tara() {
     ortuler.set(el,id);
     if (getComputedStyle(el).position === "static") el.style.position = "relative";
     el.setAttribute("data-kalkan", "");
+    if (id.startsWith("video:")) el.querySelectorAll("video").forEach(v=>v.pause());
 
   });
 }
 
 async function ayarla() {
-  const a = await chrome.storage.sync.get({ acik: true, secici: true, siki: false, ekstra: "" });
+  const a = await chrome.storage.sync.get({ vision: true, acik: true, secici: true, siki: false, ekstra: "" });
+  vision = a.vision;
   secici = a.secici;
   ekstraDesen = derle(a.ekstra.split(",").flatMap(k => [k.trim().toLowerCase(), k.trim().toLocaleLowerCase("tr")]).filter(Boolean));
   desen = a.acik ? derle([...TEMEL, ...(a.siki ? SIKI : [])]) : null;

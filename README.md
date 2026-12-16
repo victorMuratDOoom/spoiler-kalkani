@@ -1,6 +1,6 @@
 # Doomsday Spoiler Kalkanı
 
-Chrome uzantısı, sayfa metinlerinde Türkçe ve İngilizce spoiler ipuçlarını arar. Varsayılan ayarda film adının geçmesi tek başına yeterli olmaz. Örtülen içeriği açmak için üzerine tıklayın. Filtre bazı paylaşımları kaçırabilir veya yanlışlıkla gizleyebilir. Görüntü analizi yapmaz.
+Chrome uzantısı, sayfa metinlerinde Türkçe ve İngilizce spoiler ipuçlarını arar. Varsayılan ayarda film adının geçmesi tek başına yeterli olmaz. Örtülen içeriği açmak için üzerine tıklayın. Filtre bazı paylaşımları kaçırabilir veya yanlışlıkla gizleyebilir. X videoları için deneysel görüntü denetimi bulunur.
 
 **[Son sürümü indir (ZIP)](https://github.com/victorMuratDOoom/spoiler-kalkani/archive/refs/heads/main.zip)**
 
@@ -24,4 +24,11 @@ Sayfa metinleri ve görsel açıklamaları tarayıcıda işlenir. Tercihler ve �
 ## 1.5.1
 
 X’te bir gönderiyi açtığınızda video süresi veya beğeni sayısı değişse bile aynı gönderi sayfa yenilenene kadar açık kalır. Son 500 seçim bellekte tutulur. Seçici modda “spoiler verildiğini duyunca” gibi ifadeler tek başına filtreyi tetiklemez. Sayfa başlığı tüm videolara uygulanmaz.
-Videolu gönderilerde oynatıcı açık kalır. Filtre, tanıdığı başlık ve metin alanlarına uygulanır. Bu nedenle videonun kendisinde spoiler varsa görünür olabilir.
+
+## 1.6 • X videoları için deneysel görüntü denetimi
+
+Uzantı menüsünde **X videolarını incele** seçiliyse ve Chrome’un yerel görüntü modeli hazırsa ekranda görünen X gönderilerinin okunabilen video kareleri cihazda değerlendirilir. Gerekirse **Görüntü modelini hazırla** düğmesiyle Chrome’un modelini indirin. Bu işlem birkaç GB trafik ve disk alanı gerektirebilir. [Chrome sistem gereksinimleri](https://developer.chrome.com/docs/ai/prompt-api#hardware-requirements)
+
+Eklenti, her dört saniyelik bölümden en fazla bir kareyi örneklemeye çalışır. Kareler uzantının kendi bileşenleri arasında iletilir, diske kaydedilmez veya harici bir sunucuya yüklenmez. Gönderi metni görüntü modeline verilmez. Yazı ve oynatıcı ayrı ayrı örtülebilir. Örtüye tıklarsanız açılır.
+
+Model Doomsday logosu, Avengers filmi sahnesi ve kostümlü karakter gibi görsel işaretleri tahmin eder. Oyuncuların kimliğini doğrulamaz. Başka Marvel filmleriyle karıştırabilir. Sonuç gelmeden önce görüntü görünebilir. Okunamayan kareler, desteklenmeyen cihazlar ve belirsiz sonuçlarda video açık kalır. Diğer sitelerde yalnızca metin denetimi uygulanır.
