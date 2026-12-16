@@ -14,9 +14,9 @@ stil.textContent = `[data-kalkan]:not(img){overflow:hidden!important}
 img[data-kalkan]{filter:brightness(0)!important}`;
 document.documentElement.append(stil);
 const ultraStil = document.createElement("style");
-ultraStil.textContent = 'html[data-ultra] article video,html[data-ultra] [data-testid="tweet"] video,html[data-ultra] [data-testid="tweetPhoto"],html[data-ultra] [data-testid="videoPlayer"],html[data-ultra] [data-testid="videoComponent"]{visibility:hidden!important} [data-kalkan]:not(img){isolation:isolate!important} [data-kalkan]:not(img) *{visibility:hidden!important} html[data-ultra] [data-kalkan]:not(img)::after{content:"Ultra Protection — koruma etkin";cursor:default}';
+ultraStil.textContent = '[data-kalkan]:not(img){isolation:isolate!important} [data-kalkan]:not(img) *{visibility:hidden!important} html[data-ultra] [data-kalkan]:not(img)::after{content:"Ultra Protection — koruma etkin";cursor:default}';
 document.documentElement.append(ultraStil);
-addEventListener("play", e => { if (ultra && xSitesi && e.target instanceof HTMLVideoElement && e.target.closest('article,[data-testid="tweet"]')) e.target.pause(); }, true);
+addEventListener("play", e => { if (ultra && xSitesi && e.target instanceof HTMLVideoElement && e.target.closest("[data-kalkan]")) e.target.pause(); }, true);
 
 const acilanlar = new Set();
 const ortuler = new WeakMap();
@@ -75,7 +75,10 @@ const metni = el => [el.textContent, ...[el, ...el.querySelectorAll("[alt],[titl
 const videoAlan = 'video,iframe,[data-testid="videoPlayer"],[data-testid="videoComponent"],#movie_player,ytd-thumbnail,yt-thumbnail-view-model';
 const yaziAlan = '[data-testid="tweetText"],#video-title,.yt-lockup-metadata-view-model__title,h1,h2,h3,p,figcaption,[slot="title"],[slot="text-body"]';
 let vision = true, scanning = false, retryAfter = 0;
-const hits = new Set(), seen = new Map();
+const hits = new Set(), seen = new Map(), cleared = new WeakMap();
+const frameKey = v => (v.currentSrc || v.src || "") + ":" + Math.floor(v.currentTime/4);
+const safeVideo = v => !!(v.currentSrc || v.src) && cleared.get(v) === frameKey(v);
+const safeImages = new WeakMap();
 function mediaKey(video) {
   const post = video.closest("article");
   const id = post?.querySelector("time")?.closest("a[href]")?.pathname?.match(/\/status\/(\d+)/)?.[1];
@@ -91,7 +94,7 @@ function snapshot(video) {
   return canvas.toDataURL("image/jpeg",0.8);
 }
 async function scanVideos() {
-  if (ultra || !vision || !desen || document.hidden || scanning || Date.now()<retryAfter || !chrome.runtime.id) return;
+  if ((!vision && !ultra) || !desen || document.hidden || scanning || Date.now()<retryAfter || !chrome.runtime.id) return;
   scanning=true;
   try {
     for (const v of document.querySelectorAll("article video")) {
@@ -100,7 +103,7 @@ async function scanVideos() {
       const box=v.getBoundingClientRect();
       if (box.width<110 || box.height<70 || box.bottom<0 || box.top>innerHeight || box.right<0 || box.left>innerWidth) continue;
       const bucket=Math.floor(v.currentTime/4);
-      if (seen.get(id)===bucket) continue;
+      if (seen.get(id)===bucket && (!ultra || safeVideo(v))) continue;
       let frame;
       try { frame=snapshot(v); } catch { seen.set(id,bucket); continue; }
       const result=await chrome.runtime.sendMessage({type:"checkFrame",frame});
@@ -108,17 +111,33 @@ async function scanVideos() {
       if (result!=="hit" && result!=="clear") {retryAfter=Date.now()+30000; return;}
       seen.set(id,bucket);
       if (seen.size>500) seen.delete(seen.keys().next().value);
-      if (result==="hit" && vision && desen && v.isConnected && mediaKey(v)===id) {
+      if (result==="clear" && ultra && v.isConnected && mediaKey(v)===id && Math.floor(v.currentTime/4)===bucket) { cleared.set(v,frameKey(v)); tara(); }
+      if (result==="hit" && (vision || ultra) && desen && v.isConnected && mediaKey(v)===id) {
         hits.add(id);
         if (hits.size>500) hits.delete(hits.values().next().value);
         tara();
       }
       return;
     }
+    if (ultra) for (const img of document.querySelectorAll('article [data-testid="tweetPhoto"] img,[data-testid="tweet"] [data-testid="tweetPhoto"] img')) {
+      const src=img.currentSrc || img.src;
+      if (!src || !img.complete || !img.naturalWidth || safeImages.get(img)===src) continue;
+      const box=img.getBoundingClientRect();
+      if (box.bottom<0 || box.top>innerHeight) continue;
+      try {
+        const canvas=document.createElement("canvas"), scale=Math.min(1,512/Math.max(img.naturalWidth,img.naturalHeight));
+        canvas.width=Math.max(1,Math.round(img.naturalWidth*scale)); canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
+        canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);
+        const result=await chrome.runtime.sendMessage({type:"checkFrame",frame:canvas.toDataURL("image/jpeg",0.8)});
+        if(result==="clear" && (img.currentSrc || img.src)===src) {safeImages.set(img,src);tara();}
+        else if(result!=="hit") retryAfter=Date.now()+10000;
+      } catch {retryAfter=Date.now()+10000;}
+      return;
+    }
   } catch { retryAfter=Date.now()+10000; }
   finally { scanning=false; }
 }
-if (xSitesi) setInterval(scanVideos,1400);
+if (xSitesi) { setInterval(scanVideos,1400); addEventListener("timeupdate",e=>{if(ultra && e.target instanceof HTMLVideoElement && !safeVideo(e.target)) tara();},true); }
 
 function tara() {
   // Belge sırasıyla tara. Açılmış bir kartın içini ikinci kez kapatma.
@@ -134,7 +153,9 @@ function tara() {
         const m = metni(post);
         const medya = post.querySelector('video,iframe,[data-testid="tweetPhoto"],[data-testid="videoPlayer"],[data-testid="videoComponent"],[data-testid="card.wrapper"]');
         const hit = [...post.querySelectorAll("video")].some(v => hits.has(mediaKey(v)));
-        if (eslesir(m) || hit || (ultra && medya)) ekle(post,kimlik(post,m));
+        const videos=[...post.querySelectorAll("video")], images=[...post.querySelectorAll('[data-testid="tweetPhoto"] img')];
+        const pending=medya && (post.querySelector('iframe,[data-testid="card.wrapper"]') || (!videos.length && !images.length) || videos.some(v=>!safeVideo(v)) || images.some(img=>safeImages.get(img)!==(img.currentSrc || img.src)));
+        if (eslesir(m) || hit || (ultra && pending)) ekle(post,kimlik(post,m));
       }
     }
     if (!xSitesi && vision && hits.size) {
@@ -188,6 +209,7 @@ function tara() {
 async function ayarla() {
   const a = await chrome.storage.sync.get({ vision: true, acik: true, secici: true, siki: false, ultra: false, ekstra: "" });
   vision = a.vision;
+  if (ultra !== (a.acik && a.ultra)) seen.clear();
   ultra = a.acik && a.ultra;
   document.documentElement.toggleAttribute("data-ultra", ultra && xSitesi);
   secici = ultra ? false : a.secici;
