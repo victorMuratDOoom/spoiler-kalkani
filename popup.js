@@ -22,7 +22,7 @@ async function kontrol() {
   $("indir").hidden = true;
   $("durum").textContent = "Sürüm kontrol ediliyor…";
   try {
-    const cevap = await fetch("https://raw.githubusercontent.com/muratberkaykazanci-creator/spoiler-kalkani/main/manifest.json", {
+    const cevap = await fetch("https://raw.githubusercontent.com/victorMuratDOoom/spoiler-kalkani/main/manifest.json", {
       cache:"no-store", credentials:"omit", referrerPolicy:"no-referrer", signal:AbortSignal.timeout(8000)
     });
     if (!cevap.ok) throw Error();
