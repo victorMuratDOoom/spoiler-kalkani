@@ -54,7 +54,9 @@ const kacir = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const derle = liste => liste.length ? new RegExp(
   `(?<![\\p{L}\\p{N}])(${liste.map(kacir).join("|")})(?![\\p{L}\\p{N}])`, "u") : null;
 const risk = /\b(?:spoiler\w*|spoyler\w*|sizinti\w*|sizdi\w*|sizdir\w*|leak\w*|final(?:i\w*|de\w*|e|den)?|ending\w*|ends? with|post credits?\w*|mid credits?\w*|jenerik sonrasi\w*|kredi sonrasi\w*|son sahne\w*|ilk \d+ dakika\w*|plot\w*|olay orgusu\w*|senaryo\w*|cameo\w*|surpriz karakter\w*|twist\w*|dies|death\w*|kills?|killed|ihanet\w*|betray\w*|geri donuyor\w*|hayatta kaliyor\w*|setten goruntu\w*|set photos?|revealed)\b/;
+const cokDil = ["复仇者联盟","復仇者聯盟","毁灭博士","毀滅博士","末日之战","末日之戰","漫威","剧透","劇透","アベンジャーズ","ドゥームズデイ","マーベル","ネタバレ","어벤져스","둠스데이","마블","스포일러","المنتقمون","مارفل","دكتور دوم","حرق الأحداث","мстители","марвел","доктор дум","спойлер","судный день","एवेंजर्स","मार्वल","डॉक्टर डूम","স্পয়লার","অ্যাভেঞ্জার্স","মার্ভেল","ডক্টর ডুম","vengadores","vingadores","vengeurs","docteur fatalis","doctor muerte","doutor destino","filtración","filtraciones","fuite","vazamento","bocoran","pembocoran","kiamat"];
 function eslesir(m) {
+  if (ultra && cokDil.some(k => m.normalize("NFKC").toLowerCase().includes(k))) return true;
   const en = m.toLowerCase(), tr = m.toLocaleLowerCase("tr");
   if (ekstraDesen && (ekstraDesen.test(en) || ekstraDesen.test(tr))) return true;
   const konu = tr.replace(/avengersdoomsday/g, "avengers doomsday").replace(/doomsday(spoiler|leak)/g, "doomsday $1");
