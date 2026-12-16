@@ -1,34 +1,74 @@
-# Doomsday Spoiler Kalkanı
+# 🛡️ Doomsday Spoiler Kalkanı
 
-Chrome uzantısı, sayfa metinlerinde Türkçe ve İngilizce spoiler ipuçlarını arar. Varsayılan ayarda film adının geçmesi tek başına yeterli olmaz. Örtülen içeriği açmak için üzerine tıklayın. Filtre bazı paylaşımları kaçırabilir veya yanlışlıkla gizleyebilir. X videoları için deneysel görüntü denetimi bulunur.
+**v1.8.1 · Deneysel sürüm · Google Chrome**
+
+Avengers: Doomsday filmini spoiler yemeden beklemek isteyenler için geliştirilen tarayıcı uzantısı. Metin filtreleri ve deneysel yerel görüntü analizi ile şüpheli içerikleri gizler.
 
 **[Son sürümü indir (ZIP)](https://github.com/victorMuratDOoom/spoiler-kalkani/archive/refs/heads/main.zip)**
 
+## Özellikler
+
+- Türkçe ve İngilizce metin filtresi, seçici ve sıkı mod.
+- Özel engelleme kelimeleri.
+- X'te eşleşen gönderilerin alıntılar ve medya dahil tamamen örtülmesi.
+- Ultra Protection ile analiz beklemeden medya engelleme.
+- Çok dilli deneysel kelime filtresi ve video karelerinde yazı yorumlama.
+- GitHub üzerinden sürüm kontrolü.
+
+## Koruma modları
+
+| Özellik | Normal | Ultra Protection |
+| --- | --- | --- |
+| Metin filtresi | Var | Genişletilmiş |
+| X video analizi | İsteğe bağlı | Devre dışı |
+| X fotoğraf ve video içeren gönderiler | Eşleşmeye göre | Analiz beklemeden gizlenir |
+| Örtüye tıklayarak açma | Var | Engellenir |
+
+Ultra Protection, X'te alakasız medya içeriklerini de gizleyebilir. Gizlenen videolar durdurulur. İçeriği açmak için Ultra modunu kapatmanız gerekir. Diğer sitelerde ağırlıklı olarak metin filtreleri uygulanır.
+
+## Çok dilli koruma (v1.8.1)
+
+Deneysel dil kapsamı: Türkçe, İngilizce, Mandarin Çincesi (basitleştirilmiş ve geleneksel yazı), Hintçe, İspanyolca, Arapça, Fransızca, Bengalce, Portekizce, Rusça, Endonezce, Japonca ve Korece.
+
+Ultra modda ek yabancı dil anahtar kelimeleri aranır. Normal moddaki isteğe bağlı görüntü analizine, video karelerindeki yabancı yazıları yorumlama talimatı eklenmiştir. Bağımsız OCR, otomatik dil algılama ve çeviri motoru henüz mevcut değildir. Her dilde doğruluk test edilmemiştir.
+
 ## Kurulum
 
-1. ZIP’i kalıcı bir klasöre çıkarın.
-2. Chrome’da `chrome://extensions` sayfasını açıp Geliştirici modunu etkinleştirin.
+1. ZIP'i kalıcı bir klasöre çıkarın.
+2. Chrome'da `chrome://extensions` sayfasını açıp Geliştirici modunu etkinleştirin.
 3. **Paketlenmemiş öğe yükle** ile manifest.json dosyasının bulunduğu klasörü seçin.
 4. Açık sekmeleri yenileyin.
+5. Uzantı menüsünden istediğiniz koruma modunu seçin.
 
 ## Güncelleme
 
-1.5 ve sonrasında uzantı menüsünü açtığınızda GitHub’daki sürüm kontrol edilir. Düğmeyle tekrar kontrol edebilirsiniz. Eski sürümler için yukarıdaki indirme bağlantısını kullanın.
+Uzantı menüsü GitHub'daki sürümü kontrol eder. Yeni ZIP içindeki dosyaları mevcut uzantı klasörüne kopyalayarak aynı adlı dosyaları değiştirin. İç içe ikinci klasör oluşturmayın. Uzantıyı kaldırmadan `chrome://extensions` sayfasındaki yeniden yükleme düğmesine tıklayın ve açık sekmeleri yenileyin. Kurulum ve güncelleme elle yapılır.
 
-ZIP içindeki dosyaları mevcut uzantı klasörüne kopyalayarak aynı adlı dosyaları değiştirin. Klasörün içine ikinci bir klasör oluşturmayın. Uzantıyı kaldırmadan `chrome://extensions` sayfasında kartındaki dairesel oka tıklayın. Açık sekmeleri yenileyin. Kurulum elle yapılır.
+## Deneysel görüntü analizi
+
+Normal modda **X videolarını incele** seçiliyse ve Chrome'un yerel görüntü modeli hazırsa okunabilen video kareleri cihazda değerlendirilir. Gerekirse **Görüntü modelini hazırla** düğmesini kullanın. Model birkaç GB trafik ve disk alanı gerektirebilir. [Chrome sistem gereksinimleri](https://developer.chrome.com/docs/ai/prompt-api#hardware-requirements).
+
+Her dört saniyelik video bölümünden en fazla bir kare örneklenmeye çalışılır. Model hatalı karar verebilir. Normal modda analiz öncesinde veya analiz başarısız olduğunda medya açık kalabilir. Ultra mod bu riski azaltmak için X medyasını doğrudan gizler.
 
 ## Gizlilik
 
-Sayfa metinleri ve görsel açıklamaları tarayıcıda işlenir. Tercihler ve özel kelimeler Chrome’un senkronize depolama alanında tutulur. Sürüm kontrolü için GitHub’a herkese açık manifest.json isteği gider. GitHub IP adresinizi görebilir. Sayfa içeriği ve filtreler bu isteğe eklenmez. Uzak kod çalıştırılmaz.
+Sayfa metinleri ve görsel açıklamaları tarayıcıda işlenir. Örnek kareler uzantının kendi bileşenleri arasında iletilir; harici sunucuya yüklenmez veya diske kaydedilmez. Tercihler Chrome'un senkronize depolama alanında tutulur. Sürüm kontrolü GitHub'a herkese açık manifest.json isteği gönderir; GitHub IP adresinizi görebilir. Sayfa içeriği bu isteğe eklenmez. Uzak kod çalıştırılmaz.
 
-## 1.5.1
+## Sürüm geçmişi
 
-X’te bir gönderiyi açtığınızda video süresi veya beğeni sayısı değişse bile aynı gönderi sayfa yenilenene kadar açık kalır. Son 500 seçim bellekte tutulur. Seçici modda “spoiler verildiğini duyunca” gibi ifadeler tek başına filtreyi tetiklemez. Sayfa başlığı tüm videolara uygulanmaz.
+- **1.8.1:** Çok dilli deneysel filtreler ve görüntülerde yabancı yazıları yorumlama talimatı.
+- **1.8:** Ultra Protection, X gönderilerinin tamamını örtme, medya engelleme ve video durdurma.
+- **1.6:** Yerel model ile deneysel X video analizi.
+- **1.5.1:** Açılan gönderilerin hatırlanması ve seçici filtre iyileştirmeleri.
 
-## 1.6 • X videoları için deneysel görüntü denetimi
+## Geliştirme planı
 
-Uzantı menüsünde **X videolarını incele** seçiliyse ve Chrome’un yerel görüntü modeli hazırsa ekranda görünen X gönderilerinin okunabilen video kareleri cihazda değerlendirilir. Gerekirse **Görüntü modelini hazırla** düğmesiyle Chrome’un modelini indirin. Bu işlem birkaç GB trafik ve disk alanı gerektirebilir. [Chrome sistem gereksinimleri](https://developer.chrome.com/docs/ai/prompt-api#hardware-requirements)
+- Bağımsız OCR ve çok dilli anlamsal analiz.
+- İçerik görünmeden önce koruma.
+- Performans ve site uyumluluğu testleri.
 
-Eklenti, her dört saniyelik bölümden en fazla bir kareyi örneklemeye çalışır. Kareler uzantının kendi bileşenleri arasında iletilir, diske kaydedilmez veya harici bir sunucuya yüklenmez. Gönderi metni görüntü modeline verilmez. Yazı ve oynatıcı ayrı ayrı örtülebilir. Örtüye tıklarsanız açılır.
+## Sınırlamalar
 
-Model Doomsday logosu, Avengers filmi sahnesi ve kostümlü karakter gibi görsel işaretleri tahmin eder. Oyuncuların kimliğini doğrulamaz. Başka Marvel filmleriyle karıştırabilir. Sonuç gelmeden önce görüntü görünebilir. Okunamayan kareler, desteklenmeyen cihazlar ve belirsiz sonuçlarda video açık kalır. Diğer sitelerde yalnızca metin denetimi uygulanır.
+Bu uzantı yüzde yüz spoiler koruması garanti etmez. Dinamik sayfalar, okunamayan yazılar ve model hataları nedeniyle içerik kaçabilir. v1.8.1 deneysel bir sürümdür; kapsamlı canlı tarayıcı ve dil doğruluğu testleri henüz tamamlanmamıştır.
+
+Marvel Studios ile bağlantılı olmayan bağımsız bir projedir.
