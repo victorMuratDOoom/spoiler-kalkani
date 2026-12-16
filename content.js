@@ -6,13 +6,17 @@ const KUTULAR = [
   "article", "shreddit-post", "shreddit-comment", "div.g", "div.MjjYud", "li", "figure"
 ].join(",");
 
-let secici, ekstraDesen, desen = null, zamanlayici;
+let ultra = false, secici, ekstraDesen, desen = null, zamanlayici;
 
 const stil = document.createElement("style");
 stil.textContent = `[data-kalkan]:not(img){overflow:hidden!important}
 [data-kalkan]:not(img)::after{content:"Şşşş! Görmek için tıkla";position:absolute;inset:0;z-index:2147483646;display:flex;align-items:flex-end;justify-content:center;box-sizing:border-box;padding-bottom:4px;cursor:pointer;color:#e8f5ee;font:600 13px system-ui;background:#10231c url("${chrome.runtime.getURL("ikon128.png")}") center/auto 60% no-repeat}
 img[data-kalkan]{filter:brightness(0)!important}`;
 document.documentElement.append(stil);
+const ultraStil = document.createElement("style");
+ultraStil.textContent = 'html[data-ultra] article video,html[data-ultra] [data-testid="tweet"] video,html[data-ultra] [data-testid="tweetPhoto"],html[data-ultra] [data-testid="videoPlayer"],html[data-ultra] [data-testid="videoComponent"]{visibility:hidden!important} [data-kalkan]:not(img){isolation:isolate!important} [data-kalkan]:not(img) *{visibility:hidden!important} html[data-ultra] [data-kalkan]:not(img)::after{content:"Ultra Protection — koruma etkin";cursor:default}';
+document.documentElement.append(ultraStil);
+addEventListener("play", e => { if (ultra && xSitesi && e.target instanceof HTMLVideoElement && e.target.closest('article,[data-testid="tweet"]')) e.target.pause(); }, true);
 
 const acilanlar = new Set();
 const ortuler = new WeakMap();
@@ -40,6 +44,7 @@ addEventListener("click", e => {
   const kutu = e.target.closest?.("[data-kalkan]");
   if (!kutu || !ortuler.has(kutu)) return;
   e.preventDefault(); e.stopImmediatePropagation();
+  if (ultra) return;
   acilanlar.add(ortuler.get(kutu));
   if (acilanlar.size > 500) acilanlar.delete(acilanlar.values().next().value);
   tara();
@@ -84,7 +89,7 @@ function snapshot(video) {
   return canvas.toDataURL("image/jpeg",0.8);
 }
 async function scanVideos() {
-  if (!vision || !desen || document.hidden || scanning || Date.now()<retryAfter || !chrome.runtime.id) return;
+  if (ultra || !vision || !desen || document.hidden || scanning || Date.now()<retryAfter || !chrome.runtime.id) return;
   scanning=true;
   try {
     for (const v of document.querySelectorAll("article video")) {
@@ -118,10 +123,19 @@ function tara() {
   const hedef = new Map(), islenen = new Set();
   function ekle(el, id) {
     islenen.add(el);
-    if (!acilanlar.has(id)) hedef.set(el, id);
+    if (ultra || !acilanlar.has(id)) hedef.set(el, id);
   }
   if (desen) {
-    if (xSitesi && vision && hits.size) {
+    if (xSitesi) {
+      for (const post of document.querySelectorAll('article,[data-testid="tweet"]')) {
+        if (post.parentElement?.closest('article,[data-testid="tweet"]')) continue;
+        const m = metni(post);
+        const medya = post.querySelector('video,iframe,[data-testid="tweetPhoto"],[data-testid="videoPlayer"],[data-testid="videoComponent"],[data-testid="card.wrapper"]');
+        const hit = [...post.querySelectorAll("video")].some(v => hits.has(mediaKey(v)));
+        if (eslesir(m) || hit || (ultra && medya)) ekle(post,kimlik(post,m));
+      }
+    }
+    if (!xSitesi && vision && hits.size) {
       for (const video of document.querySelectorAll("article video")) {
         const id=mediaKey(video);
         const player=video.closest('[data-testid="videoPlayer"],[data-testid="videoComponent"]') || video.parentElement;
@@ -129,6 +143,8 @@ function tara() {
       }
     }
     document.querySelectorAll(KUTULAR + ",h1,h2,h3,p,img").forEach(el => {
+      if (xSitesi && (el.closest('article,[data-testid="tweet"]') || el.querySelector('article,[data-testid="tweet"]'))) return;
+      if (ultra && el.matches(KUTULAR) && eslesir(metni(el))) { ekle(el,kimlik(el,metni(el))); return; }
       for (let p = el.parentElement; p; p = p.parentElement)
         if (islenen.has(p)) return;
       if (!el.matches(sosyal) && el.querySelector(sosyal)) return;
@@ -157,6 +173,7 @@ function tara() {
     }
   });
   hedef.forEach((id, el) => {
+    el.querySelectorAll("video").forEach(v=>v.pause());
     if (ortuler.get(el) === id && el.hasAttribute("data-kalkan")) return;
     ortuler.set(el,id);
     if (getComputedStyle(el).position === "static") el.style.position = "relative";
@@ -167,16 +184,18 @@ function tara() {
 }
 
 async function ayarla() {
-  const a = await chrome.storage.sync.get({ vision: true, acik: true, secici: true, siki: false, ekstra: "" });
+  const a = await chrome.storage.sync.get({ vision: true, acik: true, secici: true, siki: false, ultra: false, ekstra: "" });
   vision = a.vision;
-  secici = a.secici;
+  ultra = a.acik && a.ultra;
+  document.documentElement.toggleAttribute("data-ultra", ultra && xSitesi);
+  secici = ultra ? false : a.secici;
   ekstraDesen = derle(a.ekstra.split(",").flatMap(k => [k.trim().toLowerCase(), k.trim().toLocaleLowerCase("tr")]).filter(Boolean));
-  desen = a.acik ? derle([...TEMEL, ...(a.siki ? SIKI : [])]) : null;
+  desen = a.acik ? derle([...TEMEL, ...((a.siki || ultra) ? SIKI : []), ...(ultra ? ["doom","steve","strange","doctor strange","fantasticfour","secret wars","secretwars","rdj","spoiler","spoilers","sızıntı","fragman","leak","trailer"] : [])]) : null;
   tara();
 }
 
 new MutationObserver(() => {
-  if (!zamanlayici) zamanlayici = setTimeout(() => { zamanlayici = null; tara(); }, 300);
+  if (!zamanlayici) zamanlayici = setTimeout(() => { zamanlayici = null; tara(); }, 0);
 }).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["href","alt","title"] });
 chrome.storage.onChanged.addListener(ayarla);
 ayarla();
