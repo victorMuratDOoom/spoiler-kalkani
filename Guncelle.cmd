@@ -24,7 +24,7 @@ try {
   if ($new.name -ne $old.name -or $new.manifest_version -ne 3) { throw 'Paket dogrulanamadi.' }
   if ([version]$new.version -le [version]$old.version) { Write-Host "Klasor zaten guncel: $($old.version). Chrome'da yeniden yukleyin."; return }
   $files = @('README.md','content.js','ikon128.png','ikon16.png','ikon48.png','inspect.js','local.html','local.js','model.js','popup.html','popup.js','worker.js','manifest.json')
-  $extra = Get-ChildItem -LiteralPath $src -Force | Where-Object { $_.Name -notin ($files + 'Guncelle.cmd') }
+  $extra = Get-ChildItem -LiteralPath $src -Force | Where-Object { $_.Name -notin ($files + @('Guncelle.cmd','Otomatik.ps1','Otomatik-Kur.cmd','Otomatik-Kaldir.cmd')) }
   if ($extra) { throw 'Paket yapisi degisti. ZIP ile elle guncelleyin.' }
   $backup = Join-Path $tmp 'backup'
   $null = New-Item -ItemType Directory -Path $backup

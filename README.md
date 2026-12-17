@@ -1,6 +1,6 @@
 # 🛡️ Doomsday Spoiler Kalkanı
 
-**v1.8.4 · Deneysel sürüm · Google Chrome**
+**v1.8.5 · Deneysel sürüm · Google Chrome**
 
 Avengers: Doomsday filmini spoiler yemeden beklemek isteyenler için geliştirilen tarayıcı uzantısı. Metin filtreleri ve deneysel yerel görüntü analizi ile şüpheli içerikleri gizler.
 
@@ -35,7 +35,18 @@ Sıkı ve Ultra modda ek yabancı dil anahtar kelimeleri aranır. Normal moddaki
 4. Açık sekmeleri yenileyin.
 5. Uzantı menüsünden istediğiniz koruma modunu seçin.
 
-## Güncelleme
+## Windows’ta otomatik güncelleme
+
+1. [ZIP’i indirin](https://github.com/victorMuratDOoom/spoiler-kalkani/archive/refs/heads/main.zip) ve ayrı bir klasöre çıkarın. Mevcut uzantıyı kaldırmayın.
+2. **Otomatik-Kur.cmd** dosyasını çalıştırın. Windows PowerShell 5.1 ve Görev Zamanlayıcı gerekir. Kurum politikası veya indirilen dosyalara uygulanan kısıtlamalar çalışmayı engelleyebilir.
+3. Chrome’un hâlen kullandığı eski uzantı klasörünü seçin. Klasörde doğrudan `manifest.json` bulunmalıdır. Gösterilen yolu kontrol edip **E** ve **Enter** ile onaylayın.
+4. İlk kontrol hemen yapılır. Yeni sürüm yazıldıysa Chrome’u tamamen kapatıp açın veya `chrome://extensions` üzerinden uzantıyı yeniden yükleyip sekmeleri yenileyin.
+
+Görev, oturumunuz açıkken 6 saatte bir çalışır. Chrome’u kapatmaz. Son kontrolü `%LOCALAPPDATA%\DoomsdaySpoilerKalkani\update.log` dosyasında görebilirsiniz. Yedekler aynı dizinde saklanır. Klasörü taşırsanız kurulumu yeni konumla tekrarlayın. **Otomatik-Kaldir.cmd** görevi kaldırır ve uzantıyı korur.
+
+Kurulumla bu GitHub deposunun main dalındaki daha yüksek sürümlü uzantı koduna güvenmiş olursunuz. Güncelleyici yalnızca listelenen uzantı dosyalarını alır. Dosyaları aynı GitHub kaydındaki kimliklerle karşılaştırır. Bu kontrol bağımsız bir yayıncı imzası sağlamaz. Manifestte sürüm ve açıklama dışındaki değişiklikler elle inceleme gerektirir. Yerel kod değişiklikleri yedeklenip değiştirilir. Yardımcı kendi kendini güncellemez. GitHub API ve dosya istekleri IP adresinizi GitHub’a iletir.
+
+## Elle güncelleme
 
 **İlk geçiş** için ZIP’teki dosyaları mevcut uzantı klasörüne kopyalayın. İkinci bir alt klasör oluşturmayın. Uzantıyı kaldırmadan `chrome://extensions` sayfasında yeniden yükleyin.
 
@@ -59,6 +70,8 @@ Sayfa metinleri ve görsel açıklamaları tarayıcıda işlenir. Örnek kareler
 
 ## Sürüm geçmişi
 
+- **1.8.5** İsteğe bağlı Windows zamanlanmış güncelleme görevi.
+
 - **1.8.4** Windows güncelleme yardımcısı ve menüden yeniden yükleme.
 
 - **1.8.3** Genel isimlerde bağlam kontrolü ve X’te metinden ayrı medya örtüsü.
@@ -78,6 +91,6 @@ Sayfa metinleri ve görsel açıklamaları tarayıcıda işlenir. Örnek kareler
 
 ## Sınırlamalar
 
-Bu uzantı yüzde yüz spoiler koruması garanti etmez. Dinamik sayfalar, okunamayan yazılar ve model hataları nedeniyle içerik kaçabilir. v1.8.4 deneysel bir sürümdür; kapsamlı canlı tarayıcı ve dil doğruluğu testleri henüz tamamlanmamıştır.
+Bu uzantı yüzde yüz spoiler koruması garanti etmez. Dinamik sayfalar, okunamayan yazılar ve model hataları nedeniyle içerik kaçabilir. v1.8.5 deneysel bir sürümdür; kapsamlı canlı tarayıcı ve dil doğruluğu testleri henüz tamamlanmamıştır.
 
 Marvel Studios ile bağlantılı olmayan bağımsız bir projedir.
