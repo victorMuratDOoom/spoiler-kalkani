@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Doomsday Spoiler Kalkanı",
-  "version": "1.8.5",
+  "version": "1.8.6",
   "description": "Avengers: Doomsday ile ilgili olası spoiler’ları gizler.",
   "permissions": [
     "storage",

@@ -59,11 +59,17 @@ const direct = /d[o0][o0]ms[ _-]?day|avengers[ _-]?5\b|(?:doctor|doktor|dr\.?)\s
 const related = derle([...TEMEL,...SIKI,"rdj","doom","secret wars","secretwars","steve","strange","fantasticfour"]);
 const intl = /复仇者联盟|復仇者聯盟|漫威|アベンジャーズ|マーベル|어벤져스|마블|المنتقمون|مارفل|мстители|марвел|एवेंजर्स|मार्वल|অ্যাভেঞ্জার্স|মার্ভেল|vengadores|vingadores|vengeurs/u;
 const clues = /剧透|劇透|末日之战|末日之戰|ネタバレ|스포일러|حرق الأحداث|спойлер|судный день|स्पॉइलर|স্পয়লার|filtraci[oó]n|fuite|vazamento|bocoran|kiamat|\b(?:fragman|trailer|teaser|leaks?|leaked|spoilers?|sızıntı|sızdırıldı)\b/u;
+// Keep Turkish vowels distinct: "oluyor" is usually unrelated.
+const deathCue = /(?<![\p{L}\p{N}])(?:ölüyo(?:r\p{L}*|muş|du|m|sun)?|ölüy[oö]+|öl(?:ecek|cek|ücek|müş|dür|üm|dü|ür|en)\p{L}*|ol(?:ucek|cek|duruldu))(?![\p{L}\p{N}])/u;
+const asciiQuestion = /(?<!\p{L})oluyo\s+mu(?!\p{L})/u;
+const characterCue = derle(SIKI);
 function eslesir(m) {
   m = m.normalize("NFKC").replace(/[\u200b-\u200d\ufeff]/g,"");
   const en = m.toLowerCase(), tr = m.toLocaleLowerCase("tr");
   const extra = ekstraDesen && (ekstraDesen.test(en) || ekstraDesen.test(tr));
   if (extra && (exactExtras || !(strictMode || ultra))) return true;
+  const death = deathCue.test(tr) || asciiQuestion.test(tr);
+  if (death && (characterCue.test(en) || extra)) return true;
   const konu = tr.replace(/avengersdoomsday/g, "avengers doomsday").replace(/doomsday(spoiler|leak)/g, "doomsday $1");
   if (ultra || strictMode) {
     if (direct.test(en)) return true;
@@ -82,7 +88,7 @@ function eslesir(m) {
     .replace(/\b(?:final (?:trailer|fragman\w*)|spoilers? free|spoilerfree|no spoilers?|without spoilers?|spoilersiz\w*|spoylersiz\w*|spoiler (?:yok\w*|icermiyor|icermez|icermeyen|vermeden|bulunmuyor))\b/g, " ");
   // Spoiler hakkında tepki veya kaçınma ifadesini çıkar, diğer ipuçlarını koru.
   const kalan = metin.replace(/\b(?:spoiler|spoyler)(?:lar|dan|lardan)? (?:verildigini (?:duyunca|gorunce|duydum)|verme(?:yin|senize)?|yememek|yemeden|yemekten|yedigim(?:de)?|yiyince|yedim|istemiyorum|kacinmak|korunmak|engellemek|uyarisi yok)\b/g, " ");
-  return risk.test(kalan) || /(?:^|[^\p{L}])(?:öldür|ölüm|ölüyor|öldü|ölür|ölecek|ölen|ölmüş)\p{L}*/u.test(tr);
+  return risk.test(kalan) || death;
 }
 const metni = el => [el.textContent, ...[el, ...el.querySelectorAll("[alt],[title],[aria-label]")]
   .flatMap(e => [e.getAttribute("alt"), e.getAttribute("title"), e.getAttribute("aria-label")])].join(" ");
