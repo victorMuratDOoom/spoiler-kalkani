@@ -1,6 +1,6 @@
 # 🛡️ Doomsday Spoiler Kalkanı
 
-**v1.8.2 · Deneysel sürüm · Google Chrome**
+**v1.8.3 · Deneysel sürüm · Google Chrome**
 
 Avengers: Doomsday filmini spoiler yemeden beklemek isteyenler için geliştirilen tarayıcı uzantısı. Metin filtreleri ve deneysel yerel görüntü analizi ile şüpheli içerikleri gizler.
 
@@ -17,20 +17,15 @@ Avengers: Doomsday filmini spoiler yemeden beklemek isteyenler için geliştiril
 
 ## Koruma modları
 
-| Özellik | Normal | Ultra Protection |
-| --- | --- | --- |
-| Metin filtresi | Var | Genişletilmiş |
-| X video analizi | İsteğe bağlı | Etkin |
-| X fotoğraf ve video içeren gönderiler | Eşleşmeye göre | Analiz tamamlanana kadar gizlenir |
-| Örtüye tıklayarak açma | Var | Engellenir |
+Günlük kullanım için **Sıkı mod** seçin. Doomsday ve Doctor Doom gibi doğrudan ifadeler gönderiyi gizler. Genel adlar ve ek kelimeler tek başına yeterli olmaz. Sızıntı veya fragman gibi ipuçlarıyla birlikte eşleşebilirler. Önceki özel liste davranışı için **Sıkı ve Ultra modda da ek kelimeleri her zaman gizle** seçeneğini açın. Normal modda özel kelimeler her zaman engellenir.
 
-Ultra Protection, X'te alakasız medya içeriklerini de gizleyebilir. Gizlenen videolar durdurulur. İçeriği açmak için Ultra modunu kapatmanız gerekir. Diğer sitelerde ağırlıklı olarak metin filtreleri uygulanır.
+**Ultra Protection** aynı metin kurallarını uygular. X’te inceleme bekleyen veya okunamayan medyayı örter. Metin ya da görüntü eşleşirse alıntılar dahil tüm gönderi kapanır. Örtüye tıklamak Ultra modda içeriği açmaz. Görüntü analizi kapalıysa veya model çalışmıyorsa medya kapalı kalabilir. Normal ve Sıkı modda örtüye tıklayarak gönderiyi açabilirsiniz.
 
 ## Çok dilli koruma (v1.8.1)
 
 Deneysel dil kapsamı: Türkçe, İngilizce, Mandarin Çincesi (basitleştirilmiş ve geleneksel yazı), Hintçe, İspanyolca, Arapça, Fransızca, Bengalce, Portekizce, Rusça, Endonezce, Japonca ve Korece.
 
-Ultra modda ek yabancı dil anahtar kelimeleri aranır. Normal moddaki isteğe bağlı görüntü analizine, video karelerindeki yabancı yazıları yorumlama talimatı eklenmiştir. Bağımsız OCR, otomatik dil algılama ve çeviri motoru henüz mevcut değildir. Her dilde doğruluk test edilmemiştir.
+Sıkı ve Ultra modda ek yabancı dil anahtar kelimeleri aranır. Normal moddaki isteğe bağlı görüntü analizine, video karelerindeki yabancı yazıları yorumlama talimatı eklenmiştir. Bağımsız OCR, otomatik dil algılama ve çeviri motoru henüz mevcut değildir. Her dilde doğruluk test edilmemiştir.
 
 ## Kurulum
 
@@ -46,7 +41,7 @@ Uzantı menüsü GitHub'daki sürümü kontrol eder. Yeni ZIP içindeki dosyalar
 
 ## Deneysel görüntü analizi
 
-Normal modda **X videolarını incele** seçiliyse ve Chrome'un yerel görüntü modeli hazırsa okunabilen video kareleri cihazda değerlendirilir. Gerekirse **Görüntü modelini hazırla** düğmesini kullanın. Model birkaç GB trafik ve disk alanı gerektirebilir. [Chrome sistem gereksinimleri](https://developer.chrome.com/docs/ai/prompt-api#hardware-requirements).
+**X videolarını ve Ultra modda fotoğrafları incele** seçiliyse ve Chrome'un yerel görüntü modeli hazırsa okunabilen video kareleri cihazda değerlendirilir. Gerekirse **Görüntü modelini hazırla** düğmesini kullanın. Model birkaç GB trafik ve disk alanı gerektirebilir. [Chrome sistem gereksinimleri](https://developer.chrome.com/docs/ai/prompt-api#hardware-requirements).
 
 Her dört saniyelik video bölümünden en fazla bir kare örneklenmeye çalışılır. Model hatalı karar verebilir. Normal modda analiz öncesinde veya analiz başarısız olduğunda medya açık kalabilir. Ultra mod medyayı önce gizler, güvenli tahmin edilen video bölümlerini ve okunabilen fotoğrafları açmayı dener. Erişilemeyen medya kapalı kalır.
 
@@ -55,6 +50,8 @@ Her dört saniyelik video bölümünden en fazla bir kare örneklenmeye çalış
 Sayfa metinleri ve görsel açıklamaları tarayıcıda işlenir. Örnek kareler uzantının kendi bileşenleri arasında iletilir; harici sunucuya yüklenmez veya diske kaydedilmez. Tercihler Chrome'un senkronize depolama alanında tutulur. Sürüm kontrolü GitHub'a herkese açık manifest.json isteği gönderir; GitHub IP adresinizi görebilir. Sayfa içeriği bu isteğe eklenmez. Uzak kod çalıştırılmaz.
 
 ## Sürüm geçmişi
+
+- **1.8.3** Genel isimlerde bağlam kontrolü ve X’te metinden ayrı medya örtüsü.
 
 - **1.8.2:** Ultra modda güvenli tahmin edilen medyayı otomatik açma deneyi.
 
@@ -71,6 +68,6 @@ Sayfa metinleri ve görsel açıklamaları tarayıcıda işlenir. Örnek kareler
 
 ## Sınırlamalar
 
-Bu uzantı yüzde yüz spoiler koruması garanti etmez. Dinamik sayfalar, okunamayan yazılar ve model hataları nedeniyle içerik kaçabilir. v1.8.2 deneysel bir sürümdür; kapsamlı canlı tarayıcı ve dil doğruluğu testleri henüz tamamlanmamıştır.
+Bu uzantı yüzde yüz spoiler koruması garanti etmez. Dinamik sayfalar, okunamayan yazılar ve model hataları nedeniyle içerik kaçabilir. v1.8.3 deneysel bir sürümdür; kapsamlı canlı tarayıcı ve dil doğruluğu testleri henüz tamamlanmamıştır.
 
 Marvel Studios ile bağlantılı olmayan bağımsız bir projedir.

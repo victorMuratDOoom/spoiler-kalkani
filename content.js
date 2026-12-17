@@ -16,7 +16,7 @@ document.documentElement.append(stil);
 const ultraStil = document.createElement("style");
 ultraStil.textContent = '[data-kalkan]:not(img){isolation:isolate!important} [data-kalkan]:not(img) *{visibility:hidden!important} html[data-ultra] [data-kalkan]:not(img)::after{content:"Ultra Protection — koruma etkin";cursor:default}';
 document.documentElement.append(ultraStil);
-addEventListener("play", e => { if (ultra && xSitesi && e.target instanceof HTMLVideoElement && e.target.closest("[data-kalkan]")) e.target.pause(); }, true);
+addEventListener("play", e => { if (ultra && xSitesi && e.target instanceof HTMLVideoElement && e.target.closest("[data-kalkan],[data-sk-wait]")) e.target.pause(); }, true);
 
 const acilanlar = new Set();
 const ortuler = new WeakMap();
@@ -54,14 +54,29 @@ const kacir = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const derle = liste => liste.length ? new RegExp(
   `(?<![\\p{L}\\p{N}])(${liste.map(kacir).join("|")})(?![\\p{L}\\p{N}])`, "u") : null;
 const risk = /\b(?:spoiler\w*|spoyler\w*|sizinti\w*|sizdi\w*|sizdir\w*|leak\w*|final(?:i\w*|de\w*|e|den)?|ending\w*|ends? with|post credits?\w*|mid credits?\w*|jenerik sonrasi\w*|kredi sonrasi\w*|son sahne\w*|ilk \d+ dakika\w*|plot\w*|olay orgusu\w*|senaryo\w*|cameo\w*|surpriz karakter\w*|twist\w*|dies|death\w*|kills?|killed|ihanet\w*|betray\w*|geri donuyor\w*|hayatta kaliyor\w*|setten goruntu\w*|set photos?|revealed)\b/;
-const cokDil = ["复仇者联盟","復仇者聯盟","毁灭博士","毀滅博士","末日之战","末日之戰","漫威","剧透","劇透","アベンジャーズ","ドゥームズデイ","マーベル","ネタバレ","어벤져스","둠스데이","마블","스포일러","المنتقمون","مارفل","دكتور دوم","حرق الأحداث","мстители","марвел","доктор дум","спойлер","судный день","एवेंजर्स","मार्वल","डॉक्टर डूम","স্পয়লার","অ্যাভেঞ্জার্স","মার্ভেল","ডক্টর ডুম","vengadores","vingadores","vengeurs","docteur fatalis","doctor muerte","doutor destino","filtración","filtraciones","fuite","vazamento","bocoran","pembocoran","kiamat"];
+let strictMode, exactExtras, extraGlobal;
+const direct = /d[o0][o0]ms[ _-]?day|avengers[ _-]?5\b|(?:doctor|doktor|dr\.?)\s*d[o0][o0]m\b|victor von doom|毁灭博士|毀滅博士|ドゥームズデイ|둠스데이|دكتور دوم|доктор дум|डॉक्टर डूम|ডক্টর ডুম|docteur fatalis|doctor muerte|doutor destino/u;
+const related = derle([...TEMEL,...SIKI,"rdj","doom","secret wars","secretwars","steve","strange","fantasticfour"]);
+const intl = /复仇者联盟|復仇者聯盟|漫威|アベンジャーズ|マーベル|어벤져스|마블|المنتقمون|مارفل|мстители|марвел|एवेंजर्स|मार्वल|অ্যাভেঞ্জার্স|মার্ভেল|vengadores|vingadores|vengeurs/u;
+const clues = /剧透|劇透|末日之战|末日之戰|ネタバレ|스포일러|حرق الأحداث|спойлер|судный день|स्पॉइलर|স্পয়লার|filtraci[oó]n|fuite|vazamento|bocoran|kiamat|\b(?:fragman|trailer|teaser|leaks?|leaked|spoilers?|sızıntı|sızdırıldı)\b/u;
 function eslesir(m) {
-  if (ultra && cokDil.some(k => m.normalize("NFKC").toLowerCase().includes(k))) return true;
+  m = m.normalize("NFKC").replace(/[\u200b-\u200d\ufeff]/g,"");
   const en = m.toLowerCase(), tr = m.toLocaleLowerCase("tr");
-  if (ekstraDesen && (ekstraDesen.test(en) || ekstraDesen.test(tr))) return true;
+  const extra = ekstraDesen && (ekstraDesen.test(en) || ekstraDesen.test(tr));
+  if (extra && (exactExtras || !(strictMode || ultra))) return true;
   const konu = tr.replace(/avengersdoomsday/g, "avengers doomsday").replace(/doomsday(spoiler|leak)/g, "doomsday $1");
-  if (!desen.test(konu) && !desen.test(en)) return false;
-  if (!secici) return true;
+  if (ultra || strictMode) {
+    if (direct.test(en)) return true;
+    const topic = related.test(en) || intl.test(en);
+    if (!topic && !extra) return false;
+    // Generic words from imported lists cannot supply their own context.
+    const context = topic ? en : en.replace(extraGlobal," ");
+    if (clues.test(context)) return true;
+    if (!topic) return risk.test(context);
+  } else {
+    if (!direct.test(en) && !desen.test(konu) && !desen.test(en)) return false;
+    if (!secici) return true;
+  }
   const metin = konu.normalize("NFD").replace(/\p{M}/gu, "").replace(/ı/g, "i")
     .replace(/[^a-z0-9]+/g, " ")
     .replace(/\b(?:final (?:trailer|fragman\w*)|spoilers? free|spoilerfree|no spoilers?|without spoilers?|spoilersiz\w*|spoylersiz\w*|spoiler (?:yok\w*|icermiyor|icermez|icermeyen|vermeden|bulunmuyor))\b/g, " ");
@@ -75,72 +90,100 @@ const metni = el => [el.textContent, ...[el, ...el.querySelectorAll("[alt],[titl
 const videoAlan = 'video,iframe,[data-testid="videoPlayer"],[data-testid="videoComponent"],#movie_player,ytd-thumbnail,yt-thumbnail-view-model';
 const yaziAlan = '[data-testid="tweetText"],#video-title,.yt-lockup-metadata-view-model__title,h1,h2,h3,p,figcaption,[slot="title"],[slot="text-body"]';
 let vision = true, scanning = false, retryAfter = 0;
-const hits = new Set(), seen = new Map(), cleared = new WeakMap();
-const frameKey = v => (v.currentSrc || v.src || "") + ":" + Math.floor(v.currentTime/4);
-const safeVideo = v => !!(v.currentSrc || v.src) && cleared.get(v) === frameKey(v);
-const safeImages = new WeakMap();
-function mediaKey(video) {
-  const post = video.closest("article");
-  const id = post?.querySelector("time")?.closest("a[href]")?.pathname?.match(/\/status\/(\d+)/)?.[1];
-  const src = video.currentSrc || video.src || video.poster;
-  return id ? "video:"+id+":"+[...post.querySelectorAll("video")].indexOf(video) : src ? "video:"+src : null;
+const mediaSelector = 'video,iframe,[data-testid="tweetPhoto"],[data-testid="videoPlayer"],[data-testid="videoComponent"],[data-testid="card.wrapper"] img,img[src*="pbs.twimg.com/media/"]';
+const results = new WeakMap();
+let epoch = 0;
+const key = el => JSON.stringify([el.closest('article,[data-testid="tweet"]')?.querySelector("time")?.closest("a")?.pathname,el.src,el.currentSrc,el.srcset,el.poster,
+  el.tagName==="VIDEO" ? Math.floor(el.currentTime/4) : 0]);
+function status(el) {
+  const item = results.get(el);
+  return item?.key===key(el) ? item : null;
 }
-function snapshot(video) {
-  const canvas = document.createElement("canvas");
-  const scale = Math.min(1,512/Math.max(video.videoWidth,video.videoHeight));
-  canvas.width = Math.max(1,Math.round(video.videoWidth*scale));
-  canvas.height = Math.max(1,Math.round(video.videoHeight*scale));
-  canvas.getContext("2d").drawImage(video,0,0,canvas.width,canvas.height);
+function mediaState(post) {
+  let hit=false;
+  for (const area of post.querySelectorAll(mediaSelector)) {
+    const items=area.matches("video,img") ? [area] : [...area.querySelectorAll("video,img")];
+    const states=items.map(el=>status(el)?.result);
+    if (vision && (ultra || area.matches("video")) && states.includes("hit")) hit=true;
+    const wait=ultra && (!items.length || states.some(state=>state!=="clear"));
+    area.toggleAttribute("data-sk-wait",wait);
+    if (wait) for (const el of items) if (el.tagName==="VIDEO" && !el.paused) el.pause();
+  }
+  return hit;
+}
+ultraStil.textContent += '[data-sk-wait]{opacity:0!important;pointer-events:none!important}';
+function snapshot(el,w,h) {
+  const canvas=document.createElement("canvas");
+  const scale=Math.min(1,512/Math.max(w,h));
+  canvas.width=Math.max(1,Math.round(w*scale));
+  canvas.height=Math.max(1,Math.round(h*scale));
+  canvas.getContext("2d").drawImage(el,0,0,canvas.width,canvas.height);
   return canvas.toDataURL("image/jpeg",0.8);
 }
-async function scanVideos() {
-  if ((!vision && !ultra) || !desen || document.hidden || scanning || Date.now()<retryAfter || !chrome.runtime.id) return;
-  scanning=true;
-  try {
-    for (const v of document.querySelectorAll("article video")) {
-      const id=mediaKey(v);
-      if (!id || hits.has(id) || acilanlar.has(id) || v.readyState<2 || !v.videoWidth) continue;
-      const box=v.getBoundingClientRect();
-      if (box.width<110 || box.height<70 || box.bottom<0 || box.top>innerHeight || box.right<0 || box.left>innerWidth) continue;
-      const bucket=Math.floor(v.currentTime/4);
-      if (seen.get(id)===bucket && (!ultra || safeVideo(v))) continue;
-      let frame;
-      try { frame=snapshot(v); } catch { seen.set(id,bucket); continue; }
-      const result=await chrome.runtime.sendMessage({type:"checkFrame",frame});
-      if (result==="busy") return;
-      if (result!=="hit" && result!=="clear") {retryAfter=Date.now()+30000; return;}
-      seen.set(id,bucket);
-      if (seen.size>500) seen.delete(seen.keys().next().value);
-      if (result==="clear" && ultra && v.isConnected && mediaKey(v)===id && Math.floor(v.currentTime/4)===bucket) { cleared.set(v,frameKey(v)); tara(); }
-      if (result==="hit" && (vision || ultra) && desen && v.isConnected && mediaKey(v)===id) {
-        hits.add(id);
-        if (hits.size>500) hits.delete(hits.values().next().value);
-        tara();
-      }
-      return;
-    }
-    if (ultra) for (const img of document.querySelectorAll('article [data-testid="tweetPhoto"] img,[data-testid="tweet"] [data-testid="tweetPhoto"] img')) {
-      const src=img.currentSrc || img.src;
-      if (!src || !img.complete || !img.naturalWidth || safeImages.get(img)===src) continue;
-      const box=img.getBoundingClientRect();
-      if (box.bottom<0 || box.top>innerHeight) continue;
-      try {
-        const canvas=document.createElement("canvas"), scale=Math.min(1,512/Math.max(img.naturalWidth,img.naturalHeight));
-        canvas.width=Math.max(1,Math.round(img.naturalWidth*scale)); canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
-        canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);
-        const result=await chrome.runtime.sendMessage({type:"checkFrame",frame:canvas.toDataURL("image/jpeg",0.8)});
-        if(result==="clear" && (img.currentSrc || img.src)===src) {safeImages.set(img,src);tara();}
-        else if(result!=="hit") retryAfter=Date.now()+10000;
-      } catch {retryAfter=Date.now()+10000;}
-      return;
-    }
-  } catch { retryAfter=Date.now()+10000; }
-  finally { scanning=false; }
+async function frame(el,w,h) {
+  try { return snapshot(el,w,h); }
+  catch (error) {
+    // Retry only public X media, without credentials.
+    const src=new URL(el.currentSrc || el.src);
+    if (el.tagName!=="IMG" || src.origin!=="https://pbs.twimg.com" || !src.pathname.startsWith("/media/")) throw error;
+    const copy=new Image();
+    copy.crossOrigin="anonymous";
+    copy.referrerPolicy="no-referrer";
+    copy.src=src.href;
+    await copy.decode();
+    return snapshot(copy,w,h);
+  }
 }
-if (xSitesi) { setInterval(scanVideos,1400); addEventListener("timeupdate",e=>{if(ultra && e.target instanceof HTMLVideoElement && !safeVideo(e.target)) tara();},true); }
+let cursor=0;
+async function scanVideos() {
+  if (!vision || !desen || document.hidden || scanning || Date.now()<retryAfter || !chrome.runtime.id) return;
+  scanning=true;
+  const generation=epoch;
+  try {
+    const list=document.querySelectorAll(':is(article,[data-testid="tweet"]) :is(video,[data-testid="tweetPhoto"] img,[data-testid="card.wrapper"] img,img[src*="pbs.twimg.com/media/"])');
+    for (let n=0;n<list.length;n++) {
+      const el=list[cursor++ % list.length];
+      const video=el.tagName==="VIDEO";
+      if ((!video && !ultra) || el.closest("[data-kalkan]")) continue;
+      const prior=status(el);
+      if (prior && prior.retry>Date.now()) continue;
+      const w=video?el.videoWidth:el.naturalWidth, h=video?el.videoHeight:el.naturalHeight;
+      if (!w || !h || (video?el.readyState<2:!el.complete)) continue;
+      const box=el.getBoundingClientRect();
+      if (!box.width || box.bottom<0 || box.top>innerHeight) continue;
+      const before=key(el);
+      let result;
+      try {
+        const data=await frame(el,w,h);
+        if (generation!==epoch || !el.isConnected || before!==key(el)) return;
+        result=await chrome.runtime.sendMessage({type:"checkFrame",frame:data});
+      } catch { result="error"; }
+      if (generation!==epoch || !el.isConnected || before!==key(el)) return;
+      if (result==="busy") return;
+      if (result==="unavailable") retryAfter=Date.now()+30000;
+      const retry=["clear","hit"].includes(result)?Infinity:Date.now()+30000;
+      results.set(el,{key:before,result,retry});
+      tara();
+      return;
+    }
+  } finally { scanning=false; }
+}
+if (xSitesi) {
+  setInterval(scanVideos,1000);
+  for (const event of ["load","loadeddata","seeking","timeupdate","emptied"]) {
+    addEventListener(event,e=>{
+      const el=e.target;
+      if (!ultra || !el.matches?.("video,img") || !el.closest('article,[data-testid="tweet"]')) return;
+      if (event!=="timeupdate" || !status(el)) tara();
+    },true);
+  }
+}
 
 function tara() {
   // Belge sırasıyla tara. Açılmış bir kartın içini ikinci kez kapatma.
+  for (const el of document.querySelectorAll("[data-sk-wait]")) {
+    if (!ultra || !el.matches(mediaSelector) || !el.closest('article,[data-testid="tweet"]')) el.removeAttribute("data-sk-wait");
+  }
   const hedef = new Map(), islenen = new Set();
   function ekle(el, id) {
     islenen.add(el);
@@ -150,19 +193,9 @@ function tara() {
     if (xSitesi) {
       for (const post of document.querySelectorAll('article,[data-testid="tweet"]')) {
         if (post.parentElement?.closest('article,[data-testid="tweet"]')) continue;
-        const m = metni(post);
-        const medya = post.querySelector('video,iframe,[data-testid="tweetPhoto"],[data-testid="videoPlayer"],[data-testid="videoComponent"],[data-testid="card.wrapper"]');
-        const hit = [...post.querySelectorAll("video")].some(v => hits.has(mediaKey(v)));
-        const videos=[...post.querySelectorAll("video")], images=[...post.querySelectorAll('[data-testid="tweetPhoto"] img')];
-        const pending=medya && (post.querySelector('iframe,[data-testid="card.wrapper"]') || (!videos.length && !images.length) || videos.some(v=>!safeVideo(v)) || images.some(img=>safeImages.get(img)!==(img.currentSrc || img.src)));
-        if (eslesir(m) || hit || (ultra && pending)) ekle(post,kimlik(post,m));
-      }
-    }
-    if (!xSitesi && vision && hits.size) {
-      for (const video of document.querySelectorAll("article video")) {
-        const id=mediaKey(video);
-        const player=video.closest('[data-testid="videoPlayer"],[data-testid="videoComponent"]') || video.parentElement;
-        if (player && !player.matches("article") && hits.has(id)) ekle(player,id);
+        const m = [metni(post), ...Array.from(post.querySelectorAll('[data-testid="tweetText"]'),el=>el.textContent)].join(" ");
+        const hit = mediaState(post);
+        if (eslesir(m) || hit) ekle(post,kimlik(post,m));
       }
     }
     document.querySelectorAll(KUTULAR + ",h1,h2,h3,p,img").forEach(el => {
@@ -207,19 +240,26 @@ function tara() {
 }
 
 async function ayarla() {
-  const a = await chrome.storage.sync.get({ vision: true, acik: true, secici: true, siki: false, ultra: false, ekstra: "" });
+  const a = await chrome.storage.sync.get({ exactExtras:false, vision: true, acik: true, secici: true, siki: false, ultra: false, ekstra: "" });
   vision = a.vision;
-  if (ultra !== (a.acik && a.ultra)) seen.clear();
+  epoch++; retryAfter=0;
   ultra = a.acik && a.ultra;
-  document.documentElement.toggleAttribute("data-ultra", ultra && xSitesi);
+  document.documentElement.toggleAttribute("data-ultra", ultra);
   secici = ultra ? false : a.secici;
   ekstraDesen = derle(a.ekstra.split(",").flatMap(k => [k.trim().toLowerCase(), k.trim().toLocaleLowerCase("tr")]).filter(Boolean));
-  desen = a.acik ? derle([...TEMEL, ...((a.siki || ultra) ? SIKI : []), ...(ultra ? ["doom","steve","strange","doctor strange","fantasticfour","secret wars","secretwars","rdj","spoiler","spoilers","sızıntı","fragman","leak","trailer"] : [])]) : null;
+  extraGlobal = ekstraDesen && new RegExp(ekstraDesen.source,"gu");
+  strictMode = a.siki;
+  exactExtras = a.exactExtras;
+  desen = a.acik ? derle(TEMEL) : null;
   tara();
 }
 
 new MutationObserver(() => {
-  if (!zamanlayici) zamanlayici = setTimeout(() => { zamanlayici = null; tara(); }, 0);
-}).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["href","alt","title"] });
+  if (ultra && xSitesi) {
+    if (!zamanlayici) zamanlayici=requestAnimationFrame(()=>{ zamanlayici=null; tara(); });
+    return;
+  }
+  if (!zamanlayici) zamanlayici = setTimeout(() => { zamanlayici = null; tara(); }, 150);
+}).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["href","alt","title","aria-label","src","srcset","poster","data-testid"] });
 chrome.storage.onChanged.addListener(ayarla);
 ayarla();

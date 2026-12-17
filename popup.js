@@ -1,12 +1,13 @@
 const $ = id => document.getElementById(id);
-chrome.storage.sync.get({ vision: true, acik: true, secici: true, siki: false, ultra: false, ekstra: "" }).then(a => {
+chrome.storage.sync.get({ exactExtras:false, vision: true, acik: true, secici: true, siki: false, ultra: false, ekstra: "" }).then(a => {
+  $("exactExtras").checked = a.exactExtras;
   $("vision").checked = a.vision;
   $("ultra").checked = a.ultra;
   $("secici").checked = a.secici;
   $("acik").checked = a.acik; $("siki").checked = a.siki; $("ekstra").value = a.ekstra;
 });
 document.addEventListener("change", () =>
-  chrome.storage.sync.set({ ultra: $("ultra").checked, vision: $("vision").checked, secici: $("secici").checked, acik: $("acik").checked, siki: $("siki").checked, ekstra: $("ekstra").value }));
+  chrome.storage.sync.set({ exactExtras:$("exactExtras").checked, ultra: $("ultra").checked, vision: $("vision").checked, secici: $("secici").checked, acik: $("acik").checked, siki: $("siki").checked, ekstra: $("ekstra").value }));
 
 const kurulu = chrome.runtime.getManifest().version;
 $("surum").textContent = "Kurulu sürüm " + kurulu;
@@ -47,7 +48,7 @@ async function modelState() {
   try { state=await globalThis.LanguageModel?.availability(modelOptions); } catch {}
   $("prepare").hidden=state!=="downloadable" && state!=="downloading";
   $("ai").textContent=state==="available" ? "Model hazır. Örnek kareler cihazda incelenir. Bazı sahneler kaçabilir." :
-    $("prepare").hidden ? "Bu tarayıcıda görüntü modeli kullanılamıyor. Yalnızca metin filtresi çalışır." :
+    $("prepare").hidden ? "Bu tarayıcıda görüntü modeli kullanılamıyor. Ultra modda incelenemeyen medya gizli kalır." :
     "Chrome model indirmesi gerekebilir (birkaç GB). İndirme sırasında bu menüyü açık tut.";
 }
 $("prepare").onclick=async()=>{
