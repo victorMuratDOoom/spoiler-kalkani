@@ -64,7 +64,7 @@ const deathCue = /(?<![\p{L}\p{N}])(?:ölüyo(?:r\p{L}*|muş|du|m|sun)?|ölüy[o
 const asciiQuestion = /(?<!\p{L})oluyo\s+mu(?!\p{L})/u;
 const characterCue = derle(SIKI);
 function eslesir(m) {
-  m = m.normalize("NFKC").replace(/[\u200b-\u200d\ufeff]/g,"");
+  m = m.normalize("NFKC").replace(/\p{Cf}/gu,"");
   const en = m.toLowerCase(), tr = m.toLocaleLowerCase("tr");
   const extra = ekstraDesen && (ekstraDesen.test(en) || ekstraDesen.test(tr));
   if (extra && (exactExtras || !(strictMode || ultra))) return true;
@@ -185,6 +185,22 @@ if (xSitesi) {
   }
 }
 
+function xRows() {
+  const notices = /^\/notifications(?:\/|$)/.test(location.pathname);
+  const selector = 'article,[data-testid="tweet"],[data-testid="notification"],[data-testid="toast"],[data-testid="tweetText"]'
+    + (notices ? ',[data-testid="cellInnerDiv"],[role="listitem"]' : '');
+  return [...document.querySelectorAll(selector)].filter(el=>!el.parentElement?.closest(selector));
+}
+
+// Separate adjacent labels, reply text and counts without losing split words.
+function xText(post) {
+  const walker = document.createTreeWalker(post, NodeFilter.SHOW_TEXT);
+  const parts = [metni(post)];
+  for (let node=walker.nextNode(); node; node=walker.nextNode()) parts.push(node.nodeValue);
+  for (const label of post.querySelectorAll('[data-testid="tweetText"],[lang]')) parts.push(label.textContent);
+  return parts.join(" ").replace(/\s+/g," ");
+}
+
 function tara() {
   // Belge sırasıyla tara. Açılmış bir kartın içini ikinci kez kapatma.
   for (const el of document.querySelectorAll("[data-sk-wait]")) {
@@ -197,15 +213,15 @@ function tara() {
   }
   if (desen) {
     if (xSitesi) {
-      for (const post of document.querySelectorAll('article,[data-testid="tweet"]')) {
-        if (post.parentElement?.closest('article,[data-testid="tweet"]')) continue;
-        const m = [metni(post), ...Array.from(post.querySelectorAll('[data-testid="tweetText"]'),el=>el.textContent)].join(" ");
+      for (const post of xRows()) {
+        const m = xText(post);
         const hit = mediaState(post);
         if (eslesir(m) || hit) ekle(post,kimlik(post,m));
       }
     }
     document.querySelectorAll(KUTULAR + ",h1,h2,h3,p,img").forEach(el => {
       if (xSitesi && (el.closest('article,[data-testid="tweet"]') || el.querySelector('article,[data-testid="tweet"]'))) return;
+      if (xSitesi && islenen.has(el)) return;
       if (ultra && el.matches(KUTULAR) && eslesir(metni(el))) { ekle(el,kimlik(el,metni(el))); return; }
       for (let p = el.parentElement; p; p = p.parentElement)
         if (islenen.has(p)) return;
@@ -261,11 +277,11 @@ async function ayarla() {
 }
 
 new MutationObserver(() => {
-  if (ultra && xSitesi) {
+  if (xSitesi) {
     if (!zamanlayici) zamanlayici=requestAnimationFrame(()=>{ zamanlayici=null; tara(); });
     return;
   }
   if (!zamanlayici) zamanlayici = setTimeout(() => { zamanlayici = null; tara(); }, 150);
-}).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["href","alt","title","aria-label","src","srcset","poster","data-testid"] });
+}).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["href","alt","title","aria-label","src","srcset","poster","data-testid","lang","role"] });
 chrome.storage.onChanged.addListener(ayarla);
 ayarla();

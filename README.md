@@ -1,6 +1,6 @@
 # 🛡️ Doomsday Spoiler Kalkanı
 
-**v1.8.6 · Deneysel sürüm · Google Chrome**
+**v1.8.7 · Deneysel sürüm · Google Chrome**
 
 Avengers: Doomsday filmini spoiler yemeden beklemek isteyenler için geliştirilen tarayıcı uzantısı. Metin filtreleri ve deneysel yerel görüntü analizi ile şüpheli içerikleri gizler.
 
@@ -69,6 +69,8 @@ Her dört saniyelik video bölümünden en fazla bir kare örneklenmeye çalış
 Sayfa metinleri ve görsel açıklamaları tarayıcıda işlenir. Örnek kareler uzantının kendi bileşenleri arasında iletilir; harici sunucuya yüklenmez veya diske kaydedilmez. Tercihler Chrome'un senkronize depolama alanında tutulur. Sürüm kontrolü GitHub'a herkese açık manifest.json isteği gönderir; GitHub IP adresinizi görebilir. Sayfa içeriği bu isteğe eklenmez. Uzak kod çalıştırılmaz.
 
 ## Sürüm geçmişi
+
+- **1.8.7** X bildirim satırlarında kullanıcı adı, yanıt metni ve sayaçlar ayrı okunur. Windows ve telefon bildirimleri kapsam dışındadır.
 
 - **1.8.6** Karakter adıyla birlikte geçen günlük Türkçe ölüm ifadeleri için yazım varyantları eklendi.
 
