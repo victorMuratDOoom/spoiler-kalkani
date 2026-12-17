@@ -16,7 +16,7 @@ document.documentElement.append(stil);
 const ultraStil = document.createElement("style");
 ultraStil.textContent = '[data-kalkan]:not(img){isolation:isolate!important} [data-kalkan]:not(img) *{visibility:hidden!important} html[data-ultra] [data-kalkan]:not(img)::after{content:"Ultra Protection — koruma etkin";cursor:default}';
 document.documentElement.append(ultraStil);
-addEventListener("play", e => { if (ultra && xSitesi && e.target instanceof HTMLVideoElement && e.target.closest("[data-kalkan],[data-sk-wait]")) e.target.pause(); }, true);
+addEventListener("play", e => { if ((ultra || (strictMode && desen && avengersSearch())) && xSitesi && e.target instanceof HTMLVideoElement && e.target.closest("[data-kalkan],[data-sk-wait]")) e.target.pause(); }, true);
 
 const acilanlar = new Set();
 const ortuler = new WeakMap();
@@ -185,9 +185,23 @@ if (xSitesi) {
   }
 }
 
-function xRows() {
+function avengersSearch() {
+  if (!xSitesi || !/^\/search\/?$/.test(location.pathname)) return false;
+  const q = new URLSearchParams(location.search).get("q") || "";
+  return /(?<![\p{L}\p{N}])(?:avengers(?:doomsday|5)?|yenilmezler|doomsday)(?![\p{L}\p{N}])/iu.test(q.normalize("NFKC"));
+}
+function searchRisk(text) {
+  const clean = text.normalize("NFKC").replace(/\p{Cf}/gu,"").toLowerCase();
+  if (direct.test(clean) || /d[\s._*-]*[o0][\s._*-]*[o0][\s._*-]*m[\s._*-]*s[\s._*-]*d[\s._*-]*a[\s._*-]*y/u.test(clean)) return true;
+  if (clues.test(clean) || deathCue.test(clean)) return true;
+  const folded = clean.normalize("NFD").replace(/\p{M}/gu,"").replace(/ı/g,"i");
+  return risk.test(folded) || /\b(?:footage|after credits?|end credits?|set videos?|setten|sahnesi|goruntuleri|spoilerlar|rdj)\b|泄露|洩漏|结局|結局|彩蛋|流出|유출|تسريب|утечк/u.test(folded);
+}
+
+function xRows(search) {
   const notices = /^\/notifications(?:\/|$)/.test(location.pathname);
   const selector = 'article,[data-testid="tweet"],[data-testid="notification"],[data-testid="toast"],[data-testid="tweetText"]'
+    + (search ? ',[data-testid="cellInnerDiv"],[data-testid="mediaGridItem"],[data-testid="card.wrapper"]' : '')
     + (notices ? ',[data-testid="cellInnerDiv"],[role="listitem"]' : '');
   return [...document.querySelectorAll(selector)].filter(el=>!el.parentElement?.closest(selector));
 }
@@ -213,10 +227,19 @@ function tara() {
   }
   if (desen) {
     if (xSitesi) {
-      for (const post of xRows()) {
+      const search = avengersSearch();
+      for (const post of xRows(search)) {
         const m = xText(post);
         const hit = mediaState(post);
-        if (eslesir(m) || hit) ekle(post,kimlik(post,m));
+        const match = eslesir(m) || hit || (search && searchRisk(m));
+        if (match) ekle(post,kimlik(post,m));
+        else if (search && strictMode && !ultra) {
+          // Keep unverified thumbnails covered, leaving unrelated text readable.
+          for (const media of post.querySelectorAll(mediaSelector)) {
+            media.setAttribute("data-sk-wait","");
+            if (media.tagName==="VIDEO" && !media.paused) media.pause();
+          }
+        }
       }
     }
     document.querySelectorAll(KUTULAR + ",h1,h2,h3,p,img").forEach(el => {
@@ -276,6 +299,10 @@ async function ayarla() {
   tara();
 }
 
+if (xSitesi) {
+  addEventListener("popstate",tara);
+  globalThis.navigation?.addEventListener("currententrychange",tara);
+}
 new MutationObserver(() => {
   if (xSitesi) {
     if (!zamanlayici) zamanlayici=requestAnimationFrame(()=>{ zamanlayici=null; tara(); });
