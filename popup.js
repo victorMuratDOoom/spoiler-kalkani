@@ -22,10 +22,10 @@ function dahaYeni(uzak, yerel) {
 }
 async function kontrol() {
   $("kontrol").disabled = true;
-  $("indir").hidden = true;
+  $("indir").hidden = false;
   $("durum").textContent = "Sürüm kontrol ediliyor…";
   try {
-    const cevap = await fetch("https://raw.githubusercontent.com/victorMuratDOoom/spoiler-kalkani/main/manifest.json", {
+    const cevap = await fetch("https://raw.githubusercontent.com/victorMuratDOoom/spoiler-kalkani/main/manifest.json?t=" + Date.now(), {
       cache:"no-store", credentials:"omit", referrerPolicy:"no-referrer", signal:AbortSignal.timeout(8000)
     });
     if (!cevap.ok) throw Error();
@@ -35,13 +35,15 @@ async function kontrol() {
     $("indir").hidden = !yeni;
     $("durum").textContent = yeni ? "Yeni sürüm hazır · " + bilgi.version : "Sürümün güncel.";
   } catch {
-    $("durum").textContent = "GitHub sürümü kontrol edilemedi. Tekrar dene.";
+    $("durum").textContent = "GitHub’a ulaşılamadı. ZIP bağlantısını deneyebilirsin.";
   } finally {
     $("kontrol").disabled = false;
   }
 }
 $("kontrol").addEventListener("click", kontrol);
 kontrol();
+
+$("reload").onclick = () => chrome.runtime.reload();
 
 async function modelState() {
   let state;

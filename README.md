@@ -1,6 +1,6 @@
 # 🛡️ Doomsday Spoiler Kalkanı
 
-**v1.8.3 · Deneysel sürüm · Google Chrome**
+**v1.8.4 · Deneysel sürüm · Google Chrome**
 
 Avengers: Doomsday filmini spoiler yemeden beklemek isteyenler için geliştirilen tarayıcı uzantısı. Metin filtreleri ve deneysel yerel görüntü analizi ile şüpheli içerikleri gizler.
 
@@ -37,7 +37,15 @@ Sıkı ve Ultra modda ek yabancı dil anahtar kelimeleri aranır. Normal moddaki
 
 ## Güncelleme
 
-Uzantı menüsü GitHub'daki sürümü kontrol eder. Yeni ZIP içindeki dosyaları mevcut uzantı klasörüne kopyalayarak aynı adlı dosyaları değiştirin. İç içe ikinci klasör oluşturmayın. Uzantıyı kaldırmadan `chrome://extensions` sayfasındaki yeniden yükleme düğmesine tıklayın ve açık sekmeleri yenileyin. Kurulum ve güncelleme elle yapılır.
+**İlk geçiş** için ZIP’teki dosyaları mevcut uzantı klasörüne kopyalayın. İkinci bir alt klasör oluşturmayın. Uzantıyı kaldırmadan `chrome://extensions` sayfasında yeniden yükleyin.
+
+**Windows’ta sonraki güncellemeler**
+
+1. Kurulu uzantının klasöründe `Guncelle.cmd` dosyasını çalıştırın. Yönetici yetkisi gerekmez.
+2. Yardımcı GitHub API üzerinden main dalının son kaydını bulur ve o kaydın ZIP paketini indirir. Yeni sürüm varsa sürüm numaralarını kontrol edip E ve Enter ile onaylayın. Bu işlem yerel kod değişikliklerinin üzerine yazar. Yardımcının kendisi değişmez.
+3. Uzantı menüsünde **Dosyaları değiştirdim · Yeniden yükle** düğmesine basın. Açık sekmeleri yenileyin ve menüde kurulu sürümü kontrol edin.
+
+Diğer sistemlerde veya yardımcı çalışmazsa ilk geçiş adımlarını tekrarlayın. Menüdeki sürüm kontrolü yalnızca yeni sürümü bildirir. ZIP indirmek tek başına kurulumu tamamlamaz.
 
 ## Deneysel görüntü analizi
 
@@ -50,6 +58,8 @@ Her dört saniyelik video bölümünden en fazla bir kare örneklenmeye çalış
 Sayfa metinleri ve görsel açıklamaları tarayıcıda işlenir. Örnek kareler uzantının kendi bileşenleri arasında iletilir; harici sunucuya yüklenmez veya diske kaydedilmez. Tercihler Chrome'un senkronize depolama alanında tutulur. Sürüm kontrolü GitHub'a herkese açık manifest.json isteği gönderir; GitHub IP adresinizi görebilir. Sayfa içeriği bu isteğe eklenmez. Uzak kod çalıştırılmaz.
 
 ## Sürüm geçmişi
+
+- **1.8.4** Windows güncelleme yardımcısı ve menüden yeniden yükleme.
 
 - **1.8.3** Genel isimlerde bağlam kontrolü ve X’te metinden ayrı medya örtüsü.
 
@@ -68,6 +78,6 @@ Sayfa metinleri ve görsel açıklamaları tarayıcıda işlenir. Örnek kareler
 
 ## Sınırlamalar
 
-Bu uzantı yüzde yüz spoiler koruması garanti etmez. Dinamik sayfalar, okunamayan yazılar ve model hataları nedeniyle içerik kaçabilir. v1.8.3 deneysel bir sürümdür; kapsamlı canlı tarayıcı ve dil doğruluğu testleri henüz tamamlanmamıştır.
+Bu uzantı yüzde yüz spoiler koruması garanti etmez. Dinamik sayfalar, okunamayan yazılar ve model hataları nedeniyle içerik kaçabilir. v1.8.4 deneysel bir sürümdür; kapsamlı canlı tarayıcı ve dil doğruluğu testleri henüz tamamlanmamıştır.
 
 Marvel Studios ile bağlantılı olmayan bağımsız bir projedir.
