@@ -9,7 +9,8 @@ const KUTULAR = [
 let ultra = false, secici, ekstraDesen, desen = null, zamanlayici;
 
 const stil = document.createElement("style");
-stil.textContent = `[data-kalkan]:not(img){overflow:hidden!important}
+stil.textContent = `[data-kalkan][data-sk-relative]{position:relative!important}
+[data-kalkan]:not(img){overflow:hidden!important}
 [data-kalkan]:not(img)::after{content:"Şşşş! Görmek için tıkla";position:absolute;inset:0;z-index:2147483646;display:flex;align-items:flex-end;justify-content:center;box-sizing:border-box;padding-bottom:4px;cursor:pointer;color:#e8f5ee;font:600 13px system-ui;background:#10231c url("${chrome.runtime.getURL("ikon128.png")}") center/auto 60% no-repeat}
 img[data-kalkan]{filter:brightness(0)!important}`;
 document.documentElement.append(stil);
@@ -53,16 +54,24 @@ addEventListener("click", e => {
 const kacir = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const derle = liste => liste.length ? new RegExp(
   `(?<![\\p{L}\\p{N}])(${liste.map(kacir).join("|")})(?![\\p{L}\\p{N}])`, "u") : null;
-const risk = /\b(?:spoiler\w*|spoyler\w*|sizinti\w*|sizdi\w*|sizdir\w*|leak\w*|final(?:i\w*|de\w*|e|den)?|ending\w*|ends? with|post credits?\w*|mid credits?\w*|jenerik sonrasi\w*|kredi sonrasi\w*|son sahne\w*|ilk \d+ dakika\w*|plot\w*|olay orgusu\w*|senaryo\w*|cameo\w*|surpriz karakter\w*|twist\w*|dies|death\w*|kills?|killed|ihanet\w*|betray\w*|geri donuyor\w*|hayatta kaliyor\w*|setten goruntu\w*|set photos?|revealed)\b/;
+const risk = /\b(?:spoiler\w*|spoyler\w*|sizinti\w*|sizdi\w*|sizdir\w*|leak\w*|final(?:i\w*|de\w*|e|den)?|ending\w*|ends? with|post credits?\w*|mid credits?\w*|jenerik sonrasi\w*|kredi sonrasi\w*|son sahne\w*|ilk \d+ dakika\w*|plot\w*|olay orgusu\w*|senaryo\w*|cameo\w*|surpriz karakter\w*|twist\w*|dies|died|dead|death\w*|kills?|killed|ihanet\w*|betray\w*|geri donuyor\w*|hayatta kaliyor\w*|setten goruntu\w*|set photos?|revealed)\b/;
 let strictMode, exactExtras, extraGlobal;
 const direct = /d[o0][o0]ms[ _-]?day|avengers[ _-]?5\b|(?:doctor|doktor|dr\.?)\s*d[o0][o0]m\b|victor von doom|毁灭博士|毀滅博士|ドゥームズデイ|둠스데이|دكتور دوم|доктор дум|डॉक्टर डूम|ডক্টর ডুম|docteur fatalis|doctor muerte|doutor destino/u;
 const related = derle([...TEMEL,...SIKI,"rdj","doom","secret wars","secretwars","steve","strange","fantasticfour"]);
 const intl = /复仇者联盟|復仇者聯盟|漫威|アベンジャーズ|マーベル|어벤져스|마블|المنتقمون|مارفل|мстители|марвел|एवेंजर्स|मार्वल|অ্যাভেঞ্জার্স|মার্ভেল|vengadores|vingadores|vengeurs/u;
-const clues = /剧透|劇透|末日之战|末日之戰|ネタバレ|스포일러|حرق الأحداث|спойлер|судный день|स्पॉइलर|স্পয়লার|filtraci[oó]n|fuite|vazamento|bocoran|kiamat|\b(?:fragman|trailer|teaser|leaks?|leaked|spoilers?|sızıntı|sızdırıldı)\b/u;
+const clues = /剧透|劇透|末日之战|末日之戰|ネタバレ|스포일러|حرق الأحداث|спойлер|судный день|स्पॉइलर|স্পয়লার|filtraci[oó]n|fuite|vazamento|bocoran|kiamat|\b(?:fragman|trailer|teaser|leaks?|leaked|sızıntı|sızdırıldı)\b/u;
 // Keep Turkish vowels distinct: "oluyor" is usually unrelated.
 const deathCue = /(?<![\p{L}\p{N}])(?:ölüyo(?:r\p{L}*|muş|du|m|sun)?|ölüy[oö]+|öl(?:ecek|cek|ücek|müş|dür|üm|dü|ür|en)\p{L}*|ol(?:ucek|cek|duruldu))(?![\p{L}\p{N}])/u;
 const asciiQuestion = /(?<!\p{L})oluyo\s+mu(?!\p{L})/u;
 const characterCue = derle(SIKI);
+function riskText(konu) {
+  const metin = konu.normalize("NFD").replace(/\p{M}/gu, "").replace(/ı/g, "i")
+    .replace(/[^a-z0-9]+/g, " ")
+    .replace(/\b(?:final (?:trailer|fragman\w*)|spoilers? free|spoilerfree|no spoilers?|without spoilers?|spoilersiz\w*|spoylersiz\w*|spoiler (?:yok\w*|icermiyor|icermez|icermeyen|vermeden|bulunmuyor))\b/g, " ");
+  // Spoiler hakkında tepki veya kaçınma ifadesini çıkar, diğer ipuçlarını koru.
+  const kalan = metin.replace(/\b(?:spoiler|spoyler)(?:lar|dan|lardan)? (?:verildigini (?:duyunca|gorunce|duydum)|verme(?:yin|senize)?|yememek|yemeden|yemekten|yedigim(?:de)?|yiyince|yedim|istemiyorum|kacinmak|korunmak|engellemek|uyarisi yok)\b/g, " ");
+  return kalan;
+}
 function eslesir(m) {
   m = m.normalize("NFKC").replace(/\p{Cf}/gu,"");
   const en = m.toLowerCase(), tr = m.toLocaleLowerCase("tr");
@@ -78,16 +87,12 @@ function eslesir(m) {
     // Generic words from imported lists cannot supply their own context.
     const context = topic ? en : en.replace(extraGlobal," ");
     if (clues.test(context)) return true;
-    if (!topic) return risk.test(context);
+    if (!topic) return risk.test(riskText(context));
   } else {
     if (!direct.test(en) && !desen.test(konu) && !desen.test(en)) return false;
     if (!secici) return true;
   }
-  const metin = konu.normalize("NFD").replace(/\p{M}/gu, "").replace(/ı/g, "i")
-    .replace(/[^a-z0-9]+/g, " ")
-    .replace(/\b(?:final (?:trailer|fragman\w*)|spoilers? free|spoilerfree|no spoilers?|without spoilers?|spoilersiz\w*|spoylersiz\w*|spoiler (?:yok\w*|icermiyor|icermez|icermeyen|vermeden|bulunmuyor))\b/g, " ");
-  // Spoiler hakkında tepki veya kaçınma ifadesini çıkar, diğer ipuçlarını koru.
-  const kalan = metin.replace(/\b(?:spoiler|spoyler)(?:lar|dan|lardan)? (?:verildigini (?:duyunca|gorunce|duydum)|verme(?:yin|senize)?|yememek|yemeden|yemekten|yedigim(?:de)?|yiyince|yedim|istemiyorum|kacinmak|korunmak|engellemek|uyarisi yok)\b/g, " ");
+  const kalan = riskText(konu);
   return risk.test(kalan) || death;
 }
 const metni = el => [el.textContent, ...[el, ...el.querySelectorAll("[alt],[title],[aria-label]")]
@@ -111,7 +116,7 @@ function mediaState(post) {
     const items=area.matches("video,img") ? [area] : [...area.querySelectorAll("video,img")];
     const states=items.map(el=>status(el)?.result);
     if (vision && (ultra || area.matches("video")) && states.includes("hit")) hit=true;
-    const wait=ultra && (!items.length || states.some(state=>state!=="clear"));
+    const wait=ultra && (!vision || !items.length || states.some(state=>state!=="clear"));
     area.toggleAttribute("data-sk-wait",wait);
     if (wait) for (const el of items) if (el.tagName==="VIDEO" && !el.paused) el.pause();
   }
@@ -195,7 +200,7 @@ function searchRisk(text) {
   if (direct.test(clean) || /d[\s._*-]*[o0][\s._*-]*[o0][\s._*-]*m[\s._*-]*s[\s._*-]*d[\s._*-]*a[\s._*-]*y/u.test(clean)) return true;
   if (clues.test(clean) || deathCue.test(clean)) return true;
   const folded = clean.normalize("NFD").replace(/\p{M}/gu,"").replace(/ı/g,"i");
-  return risk.test(folded) || /\b(?:footage|after credits?|end credits?|set videos?|setten|sahnesi|goruntuleri|spoilerlar|rdj)\b|泄露|洩漏|结局|結局|彩蛋|流出|유출|تسريب|утечк/u.test(folded);
+  return risk.test(riskText(clean)) || /\b(?:footage|after credits?|end credits?|set videos?|setten|sahnesi|goruntuleri|spoilerlar|rdj)\b|泄露|洩漏|结局|結局|彩蛋|流出|유출|تسريب|утечк/u.test(folded);
 }
 
 function xRows(search) {
@@ -270,6 +275,7 @@ function tara() {
   document.querySelectorAll("[data-kalkan]").forEach(el => {
     if (!hedef.has(el)) {
       el.removeAttribute("data-kalkan");
+      el.removeAttribute("data-sk-relative");
       ortuler.delete(el);
     }
   });
@@ -277,7 +283,7 @@ function tara() {
     el.querySelectorAll("video").forEach(v=>v.pause());
     if (ortuler.get(el) === id && el.hasAttribute("data-kalkan")) return;
     ortuler.set(el,id);
-    if (getComputedStyle(el).position === "static") el.style.position = "relative";
+    if (getComputedStyle(el).position === "static") el.setAttribute("data-sk-relative", "");
     el.setAttribute("data-kalkan", "");
     if (id.startsWith("video:")) el.querySelectorAll("video").forEach(v=>v.pause());
 

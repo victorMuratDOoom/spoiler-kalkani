@@ -1,6 +1,6 @@
 # 🛡️ Doomsday Spoiler Kalkanı
 
-**v1.8.8 · Deneysel sürüm · Google Chrome**
+**v1.8.9 · Deneysel sürüm · Google Chrome**
 
 Avengers: Doomsday filmini spoiler yemeden beklemek isteyenler için geliştirilen tarayıcı uzantısı. Metin filtreleri ve deneysel yerel görüntü analizi ile şüpheli içerikleri gizler.
 
@@ -74,6 +74,7 @@ Avengers, Yenilmezler veya Doomsday aramalarında gönderi film adını tekrarla
 
 ## Sürüm geçmişi
 
+- **1.8.9** İngilizce ölüm ifadeleri, spoilersız içeriklerin ayrımı, Ultra medya gizleme ve örtü kaldırıldığında sayfa düzeni düzeltildi.
 - **1.8.8** X arama bağlamı, sonuç kartları ve farklı yazım biçimleri.
 
 - **1.8.7** X bildirim satırlarında kullanıcı adı, yanıt metni ve sayaçlar ayrı okunur. Windows ve telefon bildirimleri kapsam dışındadır.
